@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>oefenen met combinatoriek</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fffaf0;
+        }
+        .card {
+            box-shadow: 0 10px 25px -5px rgba(251, 191, 36, 0.2), 0 8px 10px -6px rgba(251, 191, 36, 0.1);
+        }
+        .btn-warm {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            transition: transform 0.1s ease;
+        }
+        .btn-warm:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 md:p-8">
+
+    <header class="w-full max-w-2xl mb-8 text-center">
+        <h1 class="text-4xl font-bold text-amber-900 mb-2">Combinatoriek Meester</h1>
+        <p class="text-amber-700">Oefen met verschillende vragen over combinatoriek</p>
+    </header>
+
+    <main id="app" class="w-full max-w-2xl">
+        <div class="card bg-white rounded-3xl p-6 md:p-10 relative overflow-hidden">
+            <div id="question-meta" class="text-sm font-semibold text-amber-500 uppercase tracking-wider mb-2"></div>
+            
+            <div id="question-text" class="text-xl md:text-2xl text-gray-800 font-bold mb-8 leading-tight">
+                Klaar voor de uitdaging met twaalf verschillende typen vragen?
+            </div>
+
+            <div class="space-y-4">
+                <div id="input-container" class="relative hidden">
+                    <input type="number" id="answer-input" placeholder="Typ je antwoord..." 
+                        class="w-full border-2 border-amber-100 rounded-2xl py-4 px-6 text-xl focus:outline-none focus:border-amber-500 transition-colors bg-amber-50/30">
+                </div>
+                
+                <button id="submit-btn" class="w-full btn-warm text-white font-bold py-4 rounded-2xl text-lg shadow-lg hidden">
+                    Controleer Antwoord
+                </button>
+
+                <button id="start-btn" class="w-full btn-warm text-white font-bold py-4 rounded-2xl text-lg shadow-lg">
+                    Start Oefening
+                </button>
+
+                <div id="feedback-area" class="hidden rounded-2xl p-4 mt-4 text-center animate-in fade-in duration-300"></div>
+
+                <button id="next-btn" class="hidden w-full bg-gray-800 hover:bg-black text-white font-bold py-4 rounded-2xl text-lg shadow-lg mt-4">
+                    Volgende Vraag
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-8 flex justify-center gap-8 text-amber-900 font-semibold">
+            <div class="text-center">
+                <div id="score-correct" class="text-2xl">0</div>
+                <div class="text-xs uppercase opacity-70">Goed</div>
+            </div>
+            <div class="text-center">
+                <div id="score-total" class="text-2xl">0</div>
+                <div class="text-xs uppercase opacity-70">Totaal Gemaakt</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const getalNaarTekst = (n) => {
+            const woorden = ["nul", "één", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien"];
+            return n <= 10 ? woorden[n] : n;
+        };
+
+        const math = {
+            factorial(n) {
+                if (n === 0 || n === 1) return 1;
+                let res = 1;
+                for (let i = 2; i <= n; i++) res *= i;
+                return res;
+            },
+            nCr(n, r) {
+                if (r > n) return 0;
+                return Math.round(this.factorial(n) / (this.factorial(r) * this.factorial(n - r)));
+            },
+            nPr(n, r) {
+                if (r > n) return 0;
+                return Math.round(this.factorial(n) / this.factorial(n - r));
+            }
+        };
+
+        const generators = [
+            // 0: Macht (Pincode)
+            () => {
+                const n = 6 + Math.floor(Math.random() * 4); 
+                const k = 3 + Math.floor(Math.random() * 2); 
+                return {
+                    q: `Een pincode bestaat uit ${getalNaarTekst(k)} posities. Voor elke positie kun je kiezen uit de cijfers één tot en met ${getalNaarTekst(n)}. Herhaling is toegestaan.<br>Bereken hoeveel verschillende codes er mogelijk zijn.`,
+                    a: Math.pow(n, k),
+                    h: `Voor elke positie heb je ${n} opties. Gebruik een macht.`,
+                    e: `${n}^${k} = ${Math.pow(n, k)}.`
+                };
+            },
+            // 1: Permutatie (Bestuur)
+            () => {
+                const n = 8 + Math.floor(Math.random() * 5);
+                return {
+                    q: `Een klas heeft ${getalNaarTekst(n)} leerlingen. Er wordt een duo gekozen voor de leerlingenraad: één voorzitter en één penningmeester.<br>Bereken op hoeveel manieren dit duo gevormd kan worden.`,
+                    a: math.nPr(n, 2),
+                    h: `Omdat de functies verschillend zijn, maakt de volgorde uit.`,
+                    e: `${n} × ${n-1} = ${math.nPr(n, 2)}.`
+                };
+            },
+            // 2: Combinatie (2 uit n)
+            () => {
+                const n = 12 + Math.floor(Math.random() * 8);
+                return {
+                    q: `Uit een team van ${getalNaarTekst(n)} sporters worden er twee gekozen om de materialen op te ruimen.<br>Bereken hoeveel verschillende tweetallen er mogelijk zijn.`,
+                    a: math.nCr(n, 2),
+                    h: `De volgorde binnen het tweetal is niet belangrijk.`,
+                    e: `(${n} × ${n-1}) / 2 = ${math.nCr(n, 2)}.`
+                };
+            },
+            // 3: Combinatie (3 uit n)
+            () => {
+                const n = 7 + Math.floor(Math.random() * 4);
+                return {
+                    q: `Je kiest drie verschillende soorten fruit uit een mand met ${getalNaarTekst(n)} verschillende fruitsoorten om een smoothie te maken.<br>Bereken hoeveel verschillende pakketten van fruit er mogelijk zijn.`,
+                    a: math.nCr(n, 3),
+                    h: `Gebruik de formule voor n boven drie.`,
+                    e: `(${n} × ${n-1} × ${n-2}) / 6 = ${math.nCr(n, 3)}.`
+                };
+            },
+            // 4: Productregel (Restaurant)
+            () => {
+                const a = 3 + Math.floor(Math.random() * 3);
+                const b = 3 + Math.floor(Math.random() * 3);
+                const c = 2 + Math.floor(Math.random() * 2);
+                return {
+                    q: `Een restaurant biedt een menu aan met ${getalNaarTekst(a)} voorgerechten, ${getalNaarTekst(b)} hoofdgerechten en ${getalNaarTekst(c)} nagerechten.<br>Bereken hoeveel verschillende drie-gangen-menu's er mogelijk zijn.`,
+                    a: a * b * c,
+                    h: `Vermenigvuldig het aantal opties per gang met elkaar.`,
+                    e: `${a} × ${b} × ${c} = ${a*b*c}.`
+                };
+            },
+            // 5: Samengestelde Combinatie
+            () => {
+                const m = 4 + Math.floor(Math.random() * 3);
+                const v = 4 + Math.floor(Math.random() * 3);
+                const ans = math.nCr(m, 2) * math.nCr(v, 2);
+                return {
+                    q: `Voor een projectgroep moeten twee jongens en twee meisjes worden gekozen. Er zijn ${getalNaarTekst(m)} jongens en ${getalNaarTekst(v)} meisjes beschikbaar.<br>Bereken hoeveel verschillende groepen er gevormd kunnen worden.`,
+                    a: ans,
+                    h: `Bereken de mogelijkheden voor jongens en meisjes apart en vermenigvuldig ze.`,
+                    e: `(${m} boven 2) × (${v} boven 2) = ${math.nCr(m, 2)} × ${math.nCr(v, 2)} = ${ans}.`
+                };
+            },
+            // 6: Rooster-paden
+            () => {
+                const rechts = 3 + Math.floor(Math.random() * 2);
+                const omhoog = 2 + Math.floor(Math.random() * 2);
+                const totaal = rechts + omhoog;
+                return {
+                    q: `In een rooster moet je van linksonder naar rechtsboven lopen. Je zet in totaal ${getalNaarTekst(totaal)} stappen, waarvan er altijd ${getalNaarTekst(rechts)} naar rechts zijn en de rest omhoog.<br>Bereken hoeveel verschillende kortste routes er mogelijk zijn.`,
+                    a: math.nCr(totaal, rechts),
+                    h: `Dit is hetzelfde als het kiezen van ${rechts} posities voor 'rechts' uit een totaal van ${totaal} stappen.`,
+                    e: `${totaal} boven ${rechts} = ${math.nCr(totaal, rechts)}.`
+                };
+            },
+            // 7: Volledige permutatie (Boeken)
+            () => {
+                const n = 4 + Math.floor(Math.random() * 2);
+                return {
+                    q: `Op een boekenplank staan ${getalNaarTekst(n)} verschillende studieboeken naast elkaar.<br>Bereken op hoeveel manieren je deze boeken op een rij kunt zetten.`,
+                    a: math.factorial(n),
+                    h: `Gebruik de faculteit van het aantal boeken.`,
+                    e: `${n}! = ${math.factorial(n)}.`
+                };
+            },
+            // 8: Vaasmodel (Kleur)
+            () => {
+                const rood = 5;
+                const blauw = 4;
+                const ans = math.nCr(rood, 2) * math.nCr(blauw, 1);
+                return {
+                    q: `In een vaas zitten ${getalNaarTekst(rood)} rode en ${getalNaarTekst(blauw)} blauwe knikkers. Je pakt in één greep drie knikkers uit de vaas.<br>Bereken op hoeveel manieren je precies twee rode en één blauwe knikker kunt pakken.`,
+                    a: ans,
+                    h: `Bereken de manieren voor rood en blauw apart en vermenigvuldig ze.`,
+                    e: `(${rood} boven 2) × (${blauw} boven 1) = 10 × 4 = 40.`
+                };
+            },
+            // 9: Menu keuzes (Hapjes)
+            () => {
+                const n = 10;
+                const k = 2;
+                return {
+                    q: `Op een menukaart staan ${getalNaarTekst(n)} verschillende hapjes. Je mag een schaal samenstellen met precies ${getalNaarTekst(k)} verschillende hapjes.<br>Bereken hoeveel verschillende schalen je kunt samenstellen.`,
+                    a: math.nCr(n, k),
+                    h: `De volgorde op de schaal maakt niet uit.`,
+                    e: `${n} boven ${k} = ${math.nCr(n, k)}.`
+                };
+            },
+            // 10: Muntstukken (Kop of Munt)
+            () => {
+                const k = 5 + Math.floor(Math.random() * 3);
+                return {
+                    q: `Je gooit een eerlijk muntstuk ${getalNaarTekst(k)} keer achter elkaar. Voor elke worp is de uitkomst kop of munt.<br>Bereken hoeveel verschillende reeksen van uitkomsten er mogelijk zijn.`,
+                    a: Math.pow(2, k),
+                    h: `Voor elke worp heb je twee opties. Gebruik een macht van twee.`,
+                    e: `2^${k} = ${Math.pow(2, k)}.`
+                };
+            },
+            // 11: Codes zonder herhaling
+            () => {
+                const n = 7 + Math.floor(Math.random() * 3);
+                const k = 3;
+                return {
+                    q: `Je maakt een code van ${getalNaarTekst(k)} verschillende cijfers. Je kunt kiezen uit de cijfers één tot en met ${getalNaarTekst(n)}. Elk cijfer mag maximaal één keer worden gebruikt.<br>Bereken hoeveel verschillende codes er mogelijk zijn.`,
+                    a: math.nPr(n, k),
+                    h: `De volgorde in de code is belangrijk en herhaling mag niet.`,
+                    e: `${n} × ${n-1} × ${n-2} = ${math.nPr(n, k)}.`
+                };
+            }
+        ];
+
+        let currentQuestion = null;
+        let score = 0;
+        let totalAnswered = 0;
+        let questionHistory = [];
+
+        const app = {
+            init() {
+                document.getElementById('start-btn').addEventListener('click', () => this.start());
+                document.getElementById('submit-btn').addEventListener('click', () => this.checkAnswer());
+                document.getElementById('next-btn').addEventListener('click', () => this.generateNew());
+                document.getElementById('answer-input').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.checkAnswer();
+                });
+            },
+
+            start() {
+                document.getElementById('start-btn').classList.add('hidden');
+                document.getElementById('input-container').classList.remove('hidden');
+                document.getElementById('submit-btn').classList.remove('hidden');
+                this.generateNew();
+            },
+
+            generateNew() {
+                let genIndex;
+                do {
+                    genIndex = Math.floor(Math.random() * generators.length);
+                } while (questionHistory.includes(genIndex));
+
+                questionHistory.push(genIndex);
+                if (questionHistory.length > 10) questionHistory.shift();
+
+                currentQuestion = generators[genIndex]();
+                document.getElementById('question-text').innerHTML = currentQuestion.q;
+                
+                const input = document.getElementById('answer-input');
+                input.value = '';
+                input.disabled = false;
+                input.focus();
+                
+                document.getElementById('feedback-area').classList.add('hidden');
+                document.getElementById('next-btn').classList.add('hidden');
+                document.getElementById('submit-btn').classList.remove('hidden');
+            },
+
+            checkAnswer() {
+                const val = document.getElementById('answer-input').value;
+                if (!val) return;
+
+                const userAnswer = parseInt(val);
+                if (userAnswer === currentQuestion.a) {
+                    this.showSuccess();
+                } else {
+                    this.showFailure(currentQuestion.e);
+                }
+            },
+
+            showSuccess() {
+                score++;
+                totalAnswered++;
+                this.updateStats();
+                const feedbackArea = document.getElementById('feedback-area');
+                feedbackArea.innerHTML = `<span class="text-green-600 font-bold">🎉 Correct!</span>`;
+                feedbackArea.className = "rounded-2xl p-4 mt-4 text-center bg-green-50 border-2 border-green-200 animate-bounce";
+                feedbackArea.classList.remove('hidden');
+                document.getElementById('answer-input').disabled = true;
+                document.getElementById('submit-btn').classList.add('hidden');
+                setTimeout(() => this.generateNew(), 1000);
+            },
+
+            showFailure(explanation) {
+                totalAnswered++;
+                this.updateStats();
+                const feedbackArea = document.getElementById('feedback-area');
+                feedbackArea.innerHTML = `<div class="text-red-600 font-bold">Niet juist.</div><div class="text-gray-700 text-sm mt-2 italic">Berekening: ${explanation}</div>`;
+                feedbackArea.className = "rounded-2xl p-4 mt-4 text-center bg-red-50 border-2 border-red-200";
+                feedbackArea.classList.remove('hidden');
+                document.getElementById('answer-input').disabled = true;
+                document.getElementById('submit-btn').classList.add('hidden');
+                document.getElementById('next-btn').classList.remove('hidden');
+            },
+
+            updateStats() {
+                document.getElementById('score-correct').innerText = score;
+                document.getElementById('score-total').innerText = totalAnswered;
+            }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
